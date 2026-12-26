@@ -1,0 +1,16 @@
+name: Diagnostic machines
+on:
+  push:
+    paths: ['.github/workflows/essai-diagnostic.yml']
+  workflow_dispatch:
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: uname -a && date
+  mac-latest:
+    runs-on: macos-latest
+    timeout-minutes: 10
+    steps:
+      - run: sw_vers && xcodebuild -version
