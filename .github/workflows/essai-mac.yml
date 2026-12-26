@@ -1,0 +1,18 @@
+name: Essai environnement Mac
+on:
+  push:
+    paths: ['.github/workflows/essai-mac.yml']
+  workflow_dispatch:
+jobs:
+  environnement:
+    runs-on: macos-15
+    timeout-minutes: 15
+    steps:
+      - run: sw_vers
+      - run: xcodebuild -version
+      - run: swift --version
+      - run: ls /Applications | grep -i xcode
+      - run: xcrun simctl list runtimes
+      - run: xcrun simctl list devices available | grep -i iphone | head -20
+      - run: pod --version || echo "CocoaPods absent"
+      - run: curl -sI https://build-artifacts.signal.org/libraries/ | head -5 || true
