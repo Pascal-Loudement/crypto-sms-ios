@@ -1,0 +1,33 @@
+name: Moteur Swift (Linux)
+on:
+  push:
+    paths: ['Core/**', '.github/workflows/core-linux.yml']
+  workflow_dispatch:
+jobs:
+  core:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: libsignal officielle v0.109.3 (dépôt signalapp, étiquette signée)
+        run: |
+          git clone --depth 1 --branch v0.109.3 https://github.com/signalapp/libsignal.git vendor/libsignal
+          git -C vendor/libsignal log -1 --format='%H %s'
+      - name: Outils
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq protobuf-compiler clang cmake > /dev/null
+          swift --version
+          cat vendor/libsignal/rust-toolchain* || true
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            vendor/libsignal/target
+          key: libsignal-ffi-0.109.3-${{ runner.os }}-v1
+      - name: Compilation de libsignal_ffi (Rust)
+        working-directory: vendor/libsignal
+        run: swift/build_ffi.sh 2>&1 | tail -20
+      - name: Tests du moteur
+        working-directory: Core
+        run: swift test 2>&1 | tail -60
