@@ -27,7 +27,11 @@ jobs:
           key: libsignal-ffi-0.109.3-${{ runner.os }}-v1
       - name: Compilation de libsignal_ffi (Rust)
         working-directory: vendor/libsignal
-        run: swift/build_ffi.sh 2>&1 | tail -20
+        run: |
+          set -o pipefail
+          swift/build_ffi.sh 2>&1 | tail -20
       - name: Tests du moteur
         working-directory: Core
-        run: swift test 2>&1 | tail -60
+        run: |
+          set -o pipefail
+          swift test 2>&1 | tail -80

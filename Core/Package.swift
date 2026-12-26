@@ -1,4 +1,4 @@
-// swift-tools-version:5.9
+// swift-tools-version:6.0
 // CRYPTO SMS — Copyright (C) 2026 Pascal LOUDEMENT — AGPL-3.0-only
 import PackageDescription
 
@@ -8,10 +8,10 @@ let package = Package(
     products: [.library(name: "CryptoSmsCore", targets: ["CryptoSmsCore"])],
     dependencies: [
         // libsignal officielle, même version que l'application Android (0.109.3), sans modification.
-        .package(name: "LibSignalClient", path: "../vendor/libsignal/swift"),
+        .package(path: "../vendor/libsignal"),
     ],
     targets: [
-        .target(name: "CryptoSmsCore", dependencies: ["LibSignalClient"]),
+        .target(name: "CryptoSmsCore", dependencies: [.product(name: "LibSignalClient", package: "libsignal")]),
         .testTarget(name: "CryptoSmsCoreTests", dependencies: ["CryptoSmsCore"]),
     ]
 )

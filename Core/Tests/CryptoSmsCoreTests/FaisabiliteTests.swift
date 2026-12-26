@@ -23,16 +23,16 @@ final class FaisabiliteTests: XCTestCase {
             signedPrekeyId: 9, signedPrekey: bobSignedPreKey.publicKey, signedPrekeySignature: spkSig,
             identity: bobIdentity.identityKey,
             kyberPrekeyId: 11, kyberPrekey: bobKyber.publicKey, kyberPrekeySignature: kyberSig)
-        try processPreKeyBundle(bundle, for: bobAddress, sessionStore: aliceStore, identityStore: aliceStore, context: NullContext())
+        try processPreKeyBundle(bundle, for: bobAddress, ourAddress: aliceAddress, sessionStore: aliceStore, identityStore: aliceStore, context: NullContext())
 
         try bobStore.storePreKey(PreKeyRecord(id: 7, privateKey: bobPreKey), id: 7, context: NullContext())
         try bobStore.storeSignedPreKey(SignedPreKeyRecord(id: 9, timestamp: 0, privateKey: bobSignedPreKey, signature: spkSig), id: 9, context: NullContext())
         try bobStore.storeKyberPreKey(KyberPreKeyRecord(id: 11, timestamp: 0, keyPair: bobKyber, signature: kyberSig), id: 11, context: NullContext())
 
-        let msg = try signalEncrypt(message: Array("message fictif".utf8), for: bobAddress, sessionStore: aliceStore, identityStore: aliceStore, context: NullContext())
+        let msg = try signalEncrypt(message: Array("message fictif".utf8), for: bobAddress, localAddress: aliceAddress, sessionStore: aliceStore, identityStore: aliceStore, context: NullContext())
         XCTAssertEqual(msg.messageType, .preKey)
         let pre = try PreKeySignalMessage(bytes: msg.serialize())
-        let plain = try signalDecryptPreKey(message: pre, from: aliceAddress, sessionStore: bobStore, identityStore: bobStore,
+        let plain = try signalDecryptPreKey(message: pre, from: aliceAddress, localAddress: bobAddress, sessionStore: bobStore, identityStore: bobStore,
                                             preKeyStore: bobStore, signedPreKeyStore: bobStore, kyberPreKeyStore: bobStore, context: NullContext())
         XCTAssertEqual(String(decoding: plain, as: UTF8.self), "message fictif")
         print("FAISABILITE : session PQXDH établie et message déchiffré avec libsignal \(CryptoSmsCoreInfo.libsignalVersion)")
